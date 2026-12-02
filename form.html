@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>認識我 × 共同興趣 × 合作邀請</title>
+    <link rel="stylesheet" href="css/form.css">
+</head>
+<body>
+
+    <!-- 導覽列 -->
+        <nav class="navbar">
+        <div class="nav-inner">
+            <a href="index.html">首頁</a>
+            <a href="table.html">班級課表</a>
+            <a href="form.html" class="active">興趣問卷</a>
+            <a href="gallery.html">我的相簿</a>
+            <a href="travel.html">台灣美景</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>認識我 × 共同興趣 × 合作邀請</h1>
+        <p class="subtitle">填寫這份表單，讓我們看看有沒有共同興趣，或是有合作的可能性吧！</p>
+
+        <!-- 
+            GitHub Pages 不支援 PHP。
+            目前設成前端示範（送出後顯示提示）。
+            若要真正收資料，可改用 Formspree / Getform / Google 表單。
+        -->
+        <form id="interestForm" action="#" method="post" enctype="multipart/form-data" autocomplete="on">
+
+            <!-- 區塊一：基本資料 -->
+            <fieldset>
+                <legend>① 基本資料</legend>
+
+                <div class="form-group">
+                    <label for="fullname" class="required">姓名 / 暱稱</label>
+                    <input type="text" id="fullname" name="fullname" 
+                           placeholder="請輸入您的姓名或暱稱" required maxlength="20">
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="required">Email</label>
+                    <input type="email" id="email" name="email" 
+                           placeholder="example@gmail.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">手機號碼（選填）</label>
+                    <input type="tel" id="phone" name="phone" 
+                           placeholder="09xx-xxxxxx"
+                           pattern="09\d{2}-\d{6}"
+                           title="格式：09xx-xxxxxx">
+                </div>
+
+                <div class="form-group">
+                    <label for="identity">您目前的身份</label>
+                    <select id="identity" name="identity">
+                        <option value="">請選擇</option>
+                        <option value="student">學生</option>
+                        <option value="job">上班族</option>
+                        <option value="freelancer">自由工作者</option>
+                        <option value="employer">企業主 / 主管</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+
+                <!-- 上傳照片（前端示範用，實際儲存需後端或第三方服務） -->
+                <div class="form-group">
+                    <label for="photo">上傳照片（選填）</label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                    <p class="note">支援 JPG、PNG、GIF、WEBP，建議小於 5MB（GitHub Pages 無法真正儲存上傳檔案）</p>
+                </div>
+            </fieldset>
+
+            <!-- 區塊二：興趣與個性 -->
+            <fieldset>
+                <legend>② 興趣與個性</legend>
+
+                <div class="form-group">
+                    <label class="required">您的興趣愛好（可複選）</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="hobby[]" value="閱讀"> 閱讀</label>
+                        <label><input type="checkbox" name="hobby[]" value="運動"> 運動</label>
+                        <label><input type="checkbox" name="hobby[]" value="音樂"> 音樂</label>
+                        <label><input type="checkbox" name="hobby[]" value="旅遊"> 旅遊</label>
+                        <label><input type="checkbox" name="hobby[]" value="程式設計"> 程式設計</label>
+                        <label><input type="checkbox" name="hobby[]" value="設計創作"> 設計 / 創作</label>
+                        <label><input type="checkbox" name="hobby[]" value="遊戲"> 遊戲</label>
+                        <label><input type="checkbox" name="hobby[]" value="攝影"> 攝影</label>
+                        <label><input type="checkbox" name="hobby[]" value="電影影集"> 電影 / 影集</label>
+                        <label><input type="checkbox" name="hobby[]" value="料理"> 料理</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">您覺得自己比較偏向哪種個性？</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="personality" value="內向安靜" required> 內向安靜</label>
+                        <label><input type="radio" name="personality" value="外向活潑"> 外向活潑</label>
+                        <label><input type="radio" name="personality" value="中間偏外"> 中間偏外 / 看場合</label>
+                        <label><input type="radio" name="personality" value="理性思考型"> 理性思考型</label>
+                        <label><input type="radio" name="personality" value="感性體貼型"> 感性體貼型</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="commonInterest">想找什麼樣的共同興趣朋友？</label>
+                    <textarea id="commonInterest" name="commonInterest" rows="3"
+                              placeholder="例如：希望找到可以一起寫程式、討論設計的朋友..."></textarea>
+                </div>
+            </fieldset>
+
+            <!-- 區塊三：合作意向 -->
+            <fieldset>
+                <legend>③ 合作意向 / 履歷索取</legend>
+
+                <div class="form-group">
+                    <label class="required">您填寫這份表單的主要目的是？</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="purpose" value="想認識有共同興趣的朋友" required> 想認識有共同興趣的朋友</label>
+                        <label><input type="radio" name="purpose" value="有合作/接案需求"> 有合作 / 接案需求</label>
+                        <label><input type="radio" name="purpose" value="想索取履歷或作品集"> 想索取履歷或作品集</label>
+                        <label><input type="radio" name="purpose" value="其他"> 其他</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>如果是合作，您比較想往哪個方向？（可複選）</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="collabType[]" value="網站開發"> 網站開發</label>
+                        <label><input type="checkbox" name="collabType[]" value="設計相關"> 設計相關</label>
+                        <label><input type="checkbox" name="collabType[]" value="內容創作"> 內容創作</label>
+                        <label><input type="checkbox" name="collabType[]" value="教學分享"> 教學 / 分享</label>
+                        <label><input type="checkbox" name="collabType[]" value="專案合作"> 專案合作</label>
+                        <label><input type="checkbox" name="collabType[]" value="其他"> 其他</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">補充說明或想說的話</label>
+                    <textarea id="message" name="message" rows="4"
+                              placeholder="可以簡單說明您的需求或期待..."></textarea>
+                </div>
+            </fieldset>
+
+            <div class="btn-group">
+                <input type="submit" value="送出表單">
+                <input type="reset" value="清除重填">
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 前端示範：因為 GitHub Pages 沒有後端，送出後顯示提示
+        document.getElementById('interestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('fullname').value;
+            alert('感謝 ' + name + ' 的填寫！\n\n（目前是前端示範模式）\n若要真正接收資料，請改用 Formspree 或 Google 表單。');
+        });
+    </script>
+
+</body>
+</html>
