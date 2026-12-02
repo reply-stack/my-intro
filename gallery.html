@@ -23,24 +23,6 @@
             50%      { box-shadow: 0 0 0 10px rgba(102,126,234,0); }
         }
 
-        .tip-box {
-            background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
-            border-left: 5px solid #667eea;
-            padding: 16px 20px;
-            border-radius: 0 12px 12px 0;
-            margin-bottom: 28px;
-            font-size: 14.5px;
-            line-height: 1.7;
-            animation: fadeUp 0.5s ease both;
-        }
-        .tip-box code {
-            background: #e2e8f0;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 13px;
-        }
-
-        /* 標籤列 */
         .album-nav {
             display: flex;
             flex-wrap: wrap;
@@ -69,8 +51,12 @@
             box-shadow: 0 6px 16px rgba(102,126,234,0.35);
             transform: translateY(-2px);
         }
+        .album-nav button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
 
-        /* 相簿區塊：預設隱藏，只有 .active 顯示 */
         .album-section {
             display: none;
             margin-bottom: 20px;
@@ -102,10 +88,7 @@
             border-radius: 20px;
             animation: pulse-glow 2.5s infinite;
         }
-        .album-header .desc {
-            color: #7f8c8d;
-            font-size: 14px;
-        }
+        .album-header .desc { color: #7f8c8d; font-size: 14px; }
 
         .gallery-grid {
             display: grid;
@@ -135,20 +118,16 @@
             display: block;
             transition: transform 0.5s ease;
         }
-        .gallery-item:hover img {
-            transform: scale(1.12);
-        }
+        .gallery-item:hover img { transform: scale(1.12); }
         .gallery-item .num {
             position: absolute;
-            top: 8px;
-            left: 8px;
+            top: 8px; left: 8px;
             background: rgba(0,0,0,0.55);
             color: white;
             font-size: 12px;
             padding: 2px 8px;
             border-radius: 20px;
             z-index: 2;
-            backdrop-filter: blur(4px);
         }
         .gallery-item::after {
             content: "";
@@ -185,23 +164,13 @@
             box-shadow: 0 12px 50px rgba(0,0,0,0.6);
             animation: scaleIn 0.35s ease;
         }
-        .lightbox .caption {
-            color: #eee;
-            font-size: 15px;
-        }
+        .lightbox .caption { color: #eee; font-size: 15px; }
 
-        .no-photos {
-            text-align: center;
-            color: #a0aec0;
-            padding: 50px 20px;
-            font-size: 16px;
-        }
-        .hint {
+        .loading, .no-photos, .hint {
             text-align: center;
             color: #a0aec0;
             padding: 40px 20px;
             font-size: 15px;
-            display: none;
         }
     </style>
 </head>
@@ -220,21 +189,12 @@
     <div class="container">
         <header>
             <h1>我的相簿集</h1>
+            <p class="subtitle">點擊標籤載入相簿（減少無效請求）</p>
         </header>
 
-        <!-- 標籤列（有照片的相簿才會出現） -->
         <div class="album-nav" id="albumNav"></div>
-
-        <!-- 提示：尚未點選任何標籤 -->
-        <div class="hint" id="pickHint">請點選上方的相簿標籤</div>
-
-        <!-- 相簿內容區 -->
         <div id="albumsContainer"></div>
-
-        <div class="no-photos" id="noPhotos" style="display:none;">
-            目前還沒有任何照片。<br>
-            請把圖片放到 <code>images/gallery/travel/</code> 等資料夾，並命名為 1.jpg、2.jpg…
-        </div>
+        <div class="hint" id="statusMsg">正在準備相簿…</div>
     </div>
 
     <div class="lightbox" id="lightbox">
@@ -243,7 +203,6 @@
     </div>
 
     <script>
-        // 老師預先設定（學生不用改）
         const ALBUMS = [
             { title: "旅行回憶", folder: "travel",  description: "出去玩的精彩瞬間" },
             { title: "美食記錄", folder: "food",    description: "吃過的好味道" },
@@ -255,34 +214,58 @@
             { title: "其他精彩", folder: "other",   description: "其他想分享的照片" }
         ];
 
-        const MAX = 40;
+        // 降低請求量：最多 15 張；缺 1 張就停止往後找
+        const MAX = 15;
         const EXTS = ["jpg", "jpeg", "png", "webp", "gif"];
 
-        function tryLoad(folder, num) {
+        // 快取：避免重複探測
+        const cache = {};
+
+        function tryOne(folder, num) {
             return new Promise(resolve => {
                 let i = 0;
                 (function next() {
                     if (i >= EXTS.length) return resolve(null);
                     const src = `images/gallery/${folder}/${num}.${EXTS[i]}`;
                     const img = new Image();
-                    img.onload  = () => resolve(src);
+                    img.onload = () => resolve(src);
                     img.onerror = () => { i++; next(); };
                     img.src = src;
                 })();
             });
         }
 
+        // 依序載入，遇到第一個空號就停止（大幅減少 404）
         async function loadImages(folder) {
-            const tasks = [];
-            for (let n = 1; n <= MAX; n++) tasks.push(tryLoad(folder, n));
-            return (await Promise.all(tasks)).filter(Boolean);
+            if (cache[folder]) return cache[folder];
+            const list = [];
+            for (let n = 1; n <= MAX; n++) {
+                const src = await tryOne(folder, n);
+                if (!src) break;          // 連續命名中斷就停止
+                list.push(src);
+            }
+            cache[folder] = list;
+            return list;
         }
 
-        function createSection(album, images) {
-            const section = document.createElement("section");
-            section.className = "album-section";
-            section.id = "album-" + album.folder;
-            section.dataset.folder = album.folder;
+        // 只檢查有沒有第 1 張，用來決定標籤要不要顯示
+        async function hasFirstPhoto(folder) {
+            const src = await tryOne(folder, 1);
+            if (src) {
+                cache[folder] = cache[folder] || null; // 標記待完整載入
+            }
+            return !!src;
+        }
+
+        function renderSection(album, images) {
+            let section = document.getElementById("album-" + album.folder);
+            if (!section) {
+                section = document.createElement("section");
+                section.className = "album-section";
+                section.id = "album-" + album.folder;
+                section.dataset.folder = album.folder;
+                document.getElementById("albumsContainer").appendChild(section);
+            }
 
             section.innerHTML = `
                 <div class="album-header">
@@ -316,51 +299,53 @@
             return section;
         }
 
-        function showAlbum(folder) {
-            // 切換標籤 active
+        async function showAlbum(folder) {
             document.querySelectorAll(".album-nav button").forEach(btn => {
                 btn.classList.toggle("active", btn.dataset.folder === folder);
             });
-            // 只顯示對應相簿
             document.querySelectorAll(".album-section").forEach(sec => {
-                sec.classList.toggle("active", sec.dataset.folder === folder);
+                sec.classList.remove("active");
             });
-            document.getElementById("pickHint").style.display = "none";
+
+            const status = document.getElementById("statusMsg");
+            status.style.display = "block";
+            status.textContent = "載入中…";
+
+            const album = ALBUMS.find(a => a.folder === folder);
+            const images = await loadImages(folder);
+            const section = renderSection(album, images);
+            section.classList.add("active");
+
+            status.style.display = "none";
         }
 
         async function init() {
             const nav = document.getElementById("albumNav");
-            const container = document.getElementById("albumsContainer");
-            const pickHint = document.getElementById("pickHint");
+            const status = document.getElementById("statusMsg");
             let firstFolder = null;
-            let totalPhotos = 0;
 
+            // 只檢查每本相簿的 1.jpg 是否存在（請求很少）
             for (const album of ALBUMS) {
-                const images = await loadImages(album.folder);
-                if (images.length === 0) continue;
+                const ok = await hasFirstPhoto(album.folder);
+                if (!ok) continue;
 
-                totalPhotos += images.length;
                 if (!firstFolder) firstFolder = album.folder;
 
-                // 標籤按鈕
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.textContent = album.title;
                 btn.dataset.folder = album.folder;
                 btn.addEventListener("click", () => showAlbum(album.folder));
                 nav.appendChild(btn);
-
-                // 相簿內容（預設隱藏）
-                container.appendChild(createSection(album, images));
             }
 
-            if (totalPhotos === 0) {
-                document.getElementById("noPhotos").style.display = "block";
-                pickHint.style.display = "none";
-            } else {
-                // 預設自動顯示第一本有照片的相簿
-                showAlbum(firstFolder);
+            if (!firstFolder) {
+                status.textContent = "目前還沒有任何照片。請把圖片放到 images/gallery/對應資料夾，並命名為 1.jpg、2.jpg…";
+                return;
             }
+
+            // 預設只載入第一本有照片的相簿
+            await showAlbum(firstFolder);
         }
 
         document.getElementById("lightbox").addEventListener("click", function () {

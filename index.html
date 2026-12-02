@@ -97,6 +97,11 @@
         <!-- 影片區：支援任意多支，檔名 video1.mp4、video2.mp4... -->
         <section class="media">
             <h2>我的影片</h2>
+            <p class="note">
+                操作：把影片放到 <code>media/</code>，命名為
+                <code>video1.mp4</code>、<code>video2.mp4</code>、<code>video3.mp4</code>…
+                （可依序一直加）
+            </p>
             <div class="video-list" id="videoList">
                 <p class="video-empty" id="videoEmpty">目前尚未放入影片。</p>
             </div>
@@ -124,11 +129,12 @@
     </div>
 
     <script>
-        // 自動載入 media/video1.mp4、video2.mp4...（最多 20 支）
+        // 自動載入 media/video1.mp4、video2.mp4...
+        // 遇到第一個不存在的編號就停止，避免大量 404 請求
         (async function loadVideos() {
             const list = document.getElementById("videoList");
             const empty = document.getElementById("videoEmpty");
-            const max = 20;
+            const max = 10;
             let found = 0;
 
             for (let i = 1; i <= max; i++) {
@@ -140,7 +146,7 @@
                     v.onerror = () => resolve(false);
                     v.src = src;
                 });
-                if (!ok) continue;
+                if (!ok) break; // 中斷後不再往後探測
 
                 found++;
                 const card = document.createElement("div");
